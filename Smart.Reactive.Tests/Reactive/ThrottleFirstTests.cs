@@ -1,6 +1,7 @@
 namespace Smart.Reactive;
 
 using System.Reactive.Concurrency;
+using System.Reactive.Subjects;
 
 using Microsoft.Reactive.Testing;
 
@@ -120,6 +121,31 @@ public sealed class ThrottleFirstTests : ReactiveTest
         // Assert
         // 210 passes, window closes at 310, 350 > 310 so it passes too
         Assert.Equal([OnNext(210, 1), OnNext(350, 2)], results.Messages);
+    }
+
+    [Fact]
+    public void WindowStartsBeforeObserverIsCalled()
+    {
+        // Arrange
+        var scheduler = new TestScheduler();
+        using var source = new Subject<int>();
+        var results = new List<int>();
+        using var subscription = source.ThrottleFirst(TimeSpan.FromTicks(100), scheduler).Subscribe(x =>
+        {
+            results.Add(x);
+            scheduler.Sleep(60);
+        });
+
+        // Act
+        scheduler.AdvanceTo(200);
+        source.OnNext(1);
+        scheduler.AdvanceTo(290);
+        source.OnNext(2);
+        scheduler.AdvanceTo(310);
+        source.OnNext(3);
+
+        // Assert
+        Assert.Equal([1, 3], results);
     }
 
     [Fact]

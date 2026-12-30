@@ -102,12 +102,12 @@ public sealed class NotifyPropertyChangedExtensionsTests
     }
 
     [Fact]
-    public void AsObservableWithPropertyNameFiltersMatching()
+    public void ObservePropertyFiltersMatching()
     {
         // Arrange
         var source = new TrackingNotifyPropertyChanged();
         var results = new List<TrackingNotifyPropertyChanged>();
-        using var subscription = source.AsObservable("Foo").Subscribe(results.Add);
+        using var subscription = source.ObserveProperty("Foo").Subscribe(results.Add);
 
         // Act
         source.RaisePropertyChanged("Foo");
@@ -120,12 +120,12 @@ public sealed class NotifyPropertyChangedExtensionsTests
     }
 
     [Fact]
-    public void AsObservableTreatsNullOrEmptyPropertyNameAsAllChanged()
+    public void ObservePropertyTreatsNullOrEmptyPropertyNameAsAllChanged()
     {
         // Arrange
         var source = new TrackingNotifyPropertyChanged();
         var results = new List<TrackingNotifyPropertyChanged>();
-        using var subscription = source.AsObservable("Foo").Subscribe(results.Add);
+        using var subscription = source.ObserveProperty("Foo").Subscribe(results.Add);
 
         // Act
         source.RaisePropertyChanged(null);          // null => all properties changed

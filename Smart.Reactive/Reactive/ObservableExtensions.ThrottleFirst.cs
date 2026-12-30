@@ -40,8 +40,6 @@ public static class ObservableThrottleFirstExtensions
                         return;
                     }
 
-                    observer.OnNext(value);
-
                     timer.Disposable = scheduler.Schedule(window, () =>
                     {
                         lock (gate)
@@ -49,6 +47,8 @@ public static class ObservableThrottleFirstExtensions
                             open = true;
                         }
                     });
+
+                    observer.OnNext(value);
                 },
                 observer.OnError,
                 observer.OnCompleted);

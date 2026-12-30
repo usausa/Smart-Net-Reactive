@@ -11,21 +11,12 @@ public static class NotifyPropertyChangedExtensions
         return new PropertyChangedObservable(source);
     }
 
-    public static IObservable<T> AsObservable<T>(
+    public static IObservable<T> ObserveProperty<T>(
         this T source,
         string propertyName)
         where T : INotifyPropertyChanged
     {
         return new PropertyChangedFilterObservable<T>(source, propertyName);
-    }
-
-    public static IObservable<T> AsObservable<T>(
-        this T source)
-        where T : INotifyPropertyChanged
-    {
-        return source
-            .PropertyChangedAsObservable()
-            .Select(_ => source);
     }
 
     public static IObservable<T> AsValueObservable<T>(
